@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to sentixr</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+margin-bottom: 0em;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to sentixr</h1>
+
+
+
+<p><code>sentixr</code> is a package designed to simplify sentiment
+analysis in Italian using a variety of lexicons: Sentix, MAL, ELIta VAD
+and ELIta basic.</p>
+<p>Sentix includes 68,190 Italian lemmas (field <code>lemma</code>) with
+associated affective scores and an index of polypathy. MAL expands
+Sentix with inflected forms from <em>Morph-it!</em>, and can be used
+without lemmatization.</p>
+<p>ELIta VAD includes scores for 6,905 Italian lexical entries (lemmas
+and emojis) on the VAD dimensions (Valence, Arousal, and Dominance),
+while ELIta basic focuses on the eight basic emotions of Plutchik’s
+wheel together with the dyad <em>love</em>.</p>
+<p>This vignette illustrates the core workflow using the functions
+<code>sentix_annotate()</code> and <code>sentix_summarize()</code>, and
+some of the main features of <code>sentix_annotate()</code>.</p>
+<p>See also the <a href="inter_sentix.html">vignette</a> on using the
+package with <code>tidytext</code> and <code>quanteda</code>.</p>
+<div id="basic-workflow" class="section level2">
+<h2>Basic Workflow</h2>
+<p>The typical workflow consists of two main steps: annotation and
+summarization.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(sentixr)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>testo <span class="ot">&lt;-</span> <span class="st">&quot;Oggi è una bella giornata. Esco a fare una passeggiata&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>frase_ann <span class="ot">&lt;-</span> <span class="fu">sentix_annotate</span>(testo, </span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                             <span class="co"># set the document ID</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                             <span class="at">docid_field =</span> <span class="st">&quot;frase&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">head</span>(frase_ann)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1  frase           1        1     Oggi     oggi   ADV 0.1988304</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 2  frase           1        2        è   essere   AUX 0.1256011</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 3  frase           1        3      una      uno   DET 0.0000000</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 4  frase           1        4    bella    bello   ADJ 0.7413988</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 5  frase           1        5 giornata giornata  NOUN 0.0000000</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 6  frase           1        6        .        . PUNCT        NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">sentix_summarize</span>(frase_ann)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   doc_id score n_tokens n_scored</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1 frase  0.176       10        9</span></span></code></pre></div>
+</div>
+<div id="sentix_summarize" class="section level2">
+<h2><code>sentix_summarize()</code></h2>
+<p><code>sentix_summarize()</code> computes overall sentiment scores and
+auxiliary metrics per document (or other segments, via the argument
+<code>by</code>) from the annotated dataframe. The default behavior is
+to summarize by document.</p>
+<p>By default, <code>sentix_summarize()</code> returns</p>
+<ul>
+<li><code>sentiment</code>: The average sentiment score for the
+document.</li>
+<li><code>n_tokens</code>: Total number of tokens (excluding
+punctuation).</li>
+<li><code>n_scored</code>: Number of tokens found in the lexicon.</li>
+</ul>
+<p>To obtain only sentiment scores, set
+<code>simplify = TRUE</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">sentix_summarize</span>(frase_ann, </span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                 <span class="at">simplify =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;   doc_id score</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 1 frase  0.176</span></span></code></pre></div>
+<p>To get scores by sentences (or other segments) within each document,
+set the <code>by</code> argument:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">sentix_summarize</span>(frase_ann,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                 <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;doc_id&quot;</span>, <span class="st">&quot;sentence_id&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id score n_tokens n_scored</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;        &lt;int&gt; &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1 frase            1 0.213        5        5</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2 frase            2 0.131        5        4</span></span></code></pre></div>
+<p>Note that <em>udpipe</em> assigns sentence IDs starting from 1 for
+each document, so sentence IDs will repeat across documents.</p>
+</div>
+<div id="sentix_annotate" class="section level2">
+<h2><code>sentix_annotate()</code></h2>
+<p>The <code>sentix_annotate()</code> function performs tokenization and
+lemmatization (via <code>udpipe</code>), and then joins the result with
+one of the available sentiment lexicons. By default, it uses the Sentix
+lexicon.</p>
+<p>The output is a dataframe where each row is a token. It is a
+simplified version of the full <code>udpipe</code> output, plus the
+sentiment score(s).</p>
+<p>For large corpora, the user may optionally specify the number of
+cores to use, via the argument <code>parallel.cores</code>, which is
+inherited from <em>udpipe</em> and passed to
+<code>udpipe::udpipe()</code>.</p>
+<div id="managing-udpipe-model" class="section level3">
+<h3>Managing udpipe model</h3>
+<p>If no model is given, the function automatically downloads and uses
+the default Italian udpipe model. After the first run, the downloaded
+model can be passed with <code>model = &quot;local&quot;</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">sentix_annotate</span>(recensioni_tv, <span class="at">model =</span> <span class="st">&quot;local&quot;</span>)</span></code></pre></div>
+<p>To load the downloaded model, or any other udpipe model, manually,
+use <code>udpipe::udpipe_load_model()</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Load the model manually</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>model <span class="ot">&lt;-</span> udpipe<span class="sc">::</span><span class="fu">udpipe_load_model</span>(<span class="st">&quot;italian-isdt-ud-2.5-191206.udpipe&quot;</span>)</span></code></pre></div>
+</div>
+<div id="with-multiple-texts" class="section level3">
+<h3>With multiple texts</h3>
+<p>The function, like <em>udpipe</em>, accepts as input single texts,
+multiple texts (a character vector, a list, or a list of tokens), or
+data frames.</p>
+<p><code>sentix_annotate()</code> simplifies the document ID management
+that is normally required by <em>udpipe</em>. In particular, the user
+can explicitly pass a vector of IDs using the <code>docid_field</code>
+argument, which safely processes them before passing the data to
+<code>udpipe::udpipe()</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Multiple texts</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>testi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Oggi è una bella giornata. Esco a fare una passeggiata&quot;</span>, </span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>           <span class="st">&quot;Non mi piace la pioggia, mi rende triste.&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">sentix_annotate</span>(testi,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>                <span class="co"># loaded model</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>                <span class="at">model =</span> model) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1     Oggi     oggi   ADV 0.1988304</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2        è   essere   AUX 0.1256011</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3      una      uno   DET 0.0000000</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4    bella    bello   ADJ 0.7413988</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5 giornata giornata  NOUN 0.0000000</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1        6        .        . PUNCT        NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">sentix_annotate</span>(testi,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                <span class="at">model =</span> model,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                <span class="co"># to specify document IDs</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>                <span class="at">docid_field =</span> <span class="fu">paste0</span>(<span class="st">&quot;doc_&quot;</span>, <span class="fu">seq_along</span>(testi))</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 1  doc_1           1        1     Oggi     oggi   ADV 0.1988304</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 2  doc_1           1        2        è   essere   AUX 0.1256011</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 3  doc_1           1        3      una      uno   DET 0.0000000</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 4  doc_1           1        4    bella    bello   ADJ 0.7413988</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 5  doc_1           1        5 giornata giornata  NOUN 0.0000000</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 6  doc_1           1        6        .        . PUNCT        NA</span></span></code></pre></div>
+<p>To get the full <em>udpipe</em> output, set
+<code>simplify = FALSE</code>.</p>
+</div>
+<div id="with-dataframe" class="section level3">
+<h3>With dataframe</h3>
+<p>While <em>udpipe</em> expects data frames to have columns named
+<code>text and doc_id</code>, <code>sentix_annotate()</code> also allows
+specifying the input column names, using the <code>text_field</code> and
+<code>docid_field</code> arguments.</p>
+<p>Note that the function extracts and processes only these two columns,
+ignoring other metadata, and that they will be renamed to
+<code>text</code> and <code>doc_id</code> in the output.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">data</span>(recensioni_tv)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>recensioni_tv</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;   doc_id</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; 1   doc1</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 2   doc2</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 3   doc3</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 4   doc4</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 5   doc5</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt;                                                                                             text</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; 1                          Ottimo prodotto, la qualità dell&#39;immagine è buona, colori molto vivi.</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; 2 Ho riscontrato subito problemi; mi sono ostinato a fare delle prove, purtroppo senza risultati</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; 3                               La tv è molto bella, ma la qualità dell&#39;audio ha delle mancanze.</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; 4     Il prodotto va benissimo. C&#39;è da dire che il costo irrisorio corrisponde ad alcuni limiti.</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; 5           I colori sono eccessivamente saturi, per non parlare dell&#39;audio, a dir poco pessimo!</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Annotate the dataframe</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>sentix_res <span class="ot">&lt;-</span> <span class="fu">sentix_annotate</span>(recensioni_tv, </span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>                              <span class="at">model =</span> model)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">head</span>(sentix_res)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1   Ottimo   ottimo   ADJ 1.0000000</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2 prodotto prodotto  NOUN 0.0000000</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3        ,        , PUNCT        NA</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4       la       il   DET        NA</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5  qualità  qualità  NOUN 0.3631757</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1      6-7    dell&#39;     &lt;NA&gt;  &lt;NA&gt;        NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Summarize sentiment per document</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">sentix_summarize</span>(sentix_res)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 4</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;   doc_id   score n_tokens n_scored</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 1 doc1    0.274        12        9</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 2 doc2   -0.139        15        9</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 3 doc3    0.244        15        9</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 4 doc4    0.117        16       12</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 5 doc5   -0.0187       15        9</span></span></code></pre></div>
+</div>
+<div id="using-different-lexicons" class="section level3">
+<h3>Using Different Lexicons</h3>
+<p>Other lexicons available in <code>sentixr</code> can be used with the
+<code>dict</code> argument.</p>
+<p>The <strong>MAL</strong> lexicon contains inflected forms rather than
+lemmas. The function automatically handles this by joining on the token
+column.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Use MAL lexicon</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>anno_mal <span class="ot">&lt;-</span> <span class="fu">sentix_annotate</span>(recensioni_tv, </span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>                            <span class="at">model =</span> model, <span class="at">dict =</span> <span class="st">&quot;MAL&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="fu">head</span>(anno_mal)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1   Ottimo   ottimo   ADJ 0.5625000</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2 prodotto prodotto  NOUN 0.1250000</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3        ,        , PUNCT        NA</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4       la       il   DET 0.0000000</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5  qualità  qualità  NOUN 0.3631757</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1      6-7    dell&#39;     &lt;NA&gt;  &lt;NA&gt;        NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Summarize</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>summary_mal <span class="ot">&lt;-</span> <span class="fu">sentix_summarize</span>(anno_mal)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>summary_mal</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 4</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   doc_id   score n_tokens n_scored</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 1 doc1    0.215        12       10</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 2 doc2   -0.146        15       12</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 3 doc3    0.163        15       12</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 4 doc4    0.116        16       10</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 5 doc5   -0.0185       15        9</span></span></code></pre></div>
+<p>When using the <strong>ELIta</strong> family lexicons, the functions
+will produce scores and statistics for each dimension.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Use ELIta VAD lexicon</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>anno_vad <span class="ot">&lt;-</span> <span class="fu">sentix_annotate</span>(recensioni_tv, </span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>                            <span class="at">model =</span> model,</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>                            <span class="at">dict =</span> <span class="st">&quot;elita_VAD&quot;</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="fu">head</span>(anno_vad)</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos valenza attivazione</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1   Ottimo   ottimo   ADJ   0.875      -0.250</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2 prodotto prodotto  NOUN   0.125      -0.625</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3        ,        , PUNCT      NA          NA</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4       la       il   DET      NA          NA</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5  qualità  qualità  NOUN      NA          NA</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1      6-7    dell&#39;     &lt;NA&gt;  &lt;NA&gt;      NA          NA</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt;   dominanza</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; 1    0.2925</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; 2    0.0425</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt; 3        NA</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; 4        NA</span></span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a><span class="co">#&gt; 5        NA</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a><span class="co">#&gt; 6        NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Summarize </span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">sentix_summarize</span>(anno_vad)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 6</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt;   doc_id  valenza attivazione dominanza n_tokens n_scored</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; 1 doc1    0.500       -0.0971    0.285        12        6</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; 2 doc2    0.0414       0.387     0.0957       15        7</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; 3 doc3    0.402        0.208     0.125        15        3</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; 4 doc4    0.0714      -0.0296    0.0954       16        7</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; 5 doc5   -0.00667      0.0554    0.0342       15        6</span></span></code></pre></div>
+<p><code>elita_VAD</code> scores are automatically rescaled to the -1 to
+1 range for consistency with other lexicons. It is also possible to use
+the original -4/+4 scale by setting <code>rescale = &quot;none&quot;</code>.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">sentix_annotate</span>(recensioni_tv, </span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>                <span class="at">model =</span> model,</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>                <span class="at">dict =</span> <span class="st">&quot;elita_VAD&quot;</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>                <span class="at">rescale =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>()</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos valenza attivazione</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1   Ottimo   ottimo   ADJ     3.5        -1.0</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2 prodotto prodotto  NOUN     0.5        -2.5</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3        ,        , PUNCT      NA          NA</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4       la       il   DET      NA          NA</span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5  qualità  qualità  NOUN      NA          NA</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1      6-7    dell&#39;     &lt;NA&gt;  &lt;NA&gt;      NA          NA</span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt;   dominanza</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt; 1      1.17</span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt; 2      0.17</span></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="co">#&gt; 3        NA</span></span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt; 4        NA</span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt; 5        NA</span></span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="co">#&gt; 6        NA</span></span></code></pre></div>
+</div>
+</div>
+<div id="polypathy-handling" class="section level2">
+<h2>Polypathy Handling</h2>
+<p>Sentix and MAL include words that were originally polypathic (with
+multiple sentiment scores derived from SentiWordNet synsets), and that
+have been reduced to a single score (see Basile and Nissim 2013; Basile
+et al. 2025).</p>
+<p>The polypathy index (ordered factor) indicates the level of variation
+among the original scores:</p>
+<ul>
+<li>‘0’: The lemma had no duplicate entries in the lexicon.</li>
+<li>‘1’ (Low Variation): Difference between the max and the min is below
+the mean;</li>
+<li>‘2’ (High Variation, No Ambivalence): Difference above the mean,
+same polarity.</li>
+<li>‘3’ (High Variation, Ambivalent): Difference above the mean, mixed
+polarities.</li>
+</ul>
+<p>You can enable polypathy handling by setting
+<code>polypathy = TRUE</code>. This will return another column in the
+output dataframe:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>anno_poly <span class="ot">&lt;-</span> <span class="fu">sentix_annotate</span>(recensioni_tv, </span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>                            <span class="at">model =</span> model, <span class="at">polypathy =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="fu">head</span>(anno_poly)</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt;   doc_id sentence_id token_id    token    lemma  upos     score polypathy_index</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; 1   doc1           1        1   Ottimo   ottimo   ADJ 1.0000000               0</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; 2   doc1           1        2 prodotto prodotto  NOUN 0.0000000               0</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; 3   doc1           1        3        ,        , PUNCT        NA            &lt;NA&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; 4   doc1           1        4       la       il   DET        NA            &lt;NA&gt;</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt; 5   doc1           1        5  qualità  qualità  NOUN 0.3631757               2</span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co">#&gt; 6   doc1           1      6-7    dell&#39;     &lt;NA&gt;  &lt;NA&gt;        NA            &lt;NA&gt;</span></span></code></pre></div>
+<p>The index will be summarized as <code>ambiguity</code> score,
+calculated as <code>n_poly</code> / <code>n_scored</code>, where:</p>
+<ul>
+<li><code>n_poly</code>: Number of tokens with ambiguous tokens, based
+on the <code>ambiguity</code> level setting (default = 3, which
+indicates the highest ambiguity level <code>&quot;3&quot;</code>);</li>
+<li><code>n_scored</code>: Number of tokens found in the lexicon.</li>
+</ul>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">sentix_summarize</span>(anno_poly,</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>                 <span class="co"># the default value</span></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>                 <span class="at">ambiguity =</span> <span class="dv">3</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 6</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt;   doc_id   score ambiguity n_tokens n_scored n_poly</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;int&gt;    &lt;int&gt;  &lt;int&gt;</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; 1 doc1    0.274     0.333        12        9      3</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt; 2 doc2   -0.139     0.333        15        9      3</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt; 3 doc3    0.244     0.111        15        9      1</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt; 4 doc4    0.117     0.0833       16       12      1</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt; 5 doc5   -0.0187    0.333        15        9      3</span></span></code></pre></div>
+<p>A higher <code>ambiguity</code> score in the summarized output
+indicates that a document relies heavily on words historically
+associated with mixed or contrasting sentiments, suggesting a more
+nuanced or complex overall polarity.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0">
+<div id="ref-basile_sentiment_2013" class="csl-entry">
+Basile, Valerio, and Malvina Nissim. 2013. “Sentiment Analysis on
+Italian Tweets.” In <em>Proceedings of the 4th Workshop on Computational
+Approaches to Subjectivity, Sentiment and Social Media Analysis</em>,
+100–107. <a href="https://aclanthology.org/W13-1614/" class="uri">https://aclanthology.org/W13-1614/</a>.
+</div>
+<div id="ref-basile_sentix_2025" class="csl-entry">
+Basile, Valerio, Malvina Nissim, Cristina Bosco, Marco Vassallo, and
+Giuliano Gabrieli. 2025. “Sentix.” <a href="https://github.com/valeriobasile/sentix" class="uri">https://github.com/valeriobasile/sentix</a>.
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
